@@ -7,7 +7,7 @@
       "name": "My Plugin",
       "summary": "Fast XYZ filter",
       "version": "1.2.0",
-      "manifest_url": "https://raw.githubusercontent.com/<org>/mesospim-plugin-registry/main/plugins/my-plugin/manifest.json"
+      "manifest_url": "https://raw.githubusercontent.com/CBI-PITT/mesospim_plugin_registry/refs/heads/main/plugins/my-plugin/manifest.json"
     },
     {
       "slug": "another-plugin",
