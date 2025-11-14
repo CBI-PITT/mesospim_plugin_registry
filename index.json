@@ -1,0 +1,20 @@
+{
+  "registry_version": 1,
+  "updated": "2025-11-14T00:00:00Z",
+  "plugins": [
+    {
+      "slug": "my-plugin",
+      "name": "My Plugin",
+      "summary": "Fast XYZ filter",
+      "version": "1.2.0",
+      "manifest_url": "https://raw.githubusercontent.com/<org>/mesospim-plugin-registry/main/plugins/my-plugin/manifest.json"
+    },
+    {
+      "slug": "another-plugin",
+      "name": "Another Plugin",
+      "summary": "Tile alignment helper",
+      "version": "0.3.1",
+      "manifest_url": "https://raw.githubusercontent.com/<org>/mesospim-plugin-registry/main/plugins/another-plugin/manifest.json"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "slug": "my-plugin",
+  "name": "My Plugin",
+  "description": "Fast XYZ filter for mesoSPIM.",
+  "author": "Jane Doe",
+  "license": "MIT",
+  "homepage": "https://github.com/janedoe/mesospim-my-plugin",
+  "source": {
+    "type": "archive", 
+    "repo": "janedoe/mesospim-my-plugin",
+    "ref": "v1.2.0",
+    "archive": "https://codeload.github.com/janedoe/mesospim-my-plugin/zip/refs/tags/v1.2.0",
+    "sha256": "b2b0...<64 hex>..."
+  },
+  "entry": {
+    "python": "my_plugin.main:Plugin",
+    "min_core": "0.5.0",
+    "compat": [">=0.5,<2.0"]
+  },
+  "dependencies": {
+    "python": ["numpy>=1.26", "scipy"],
+    "system": []
+  }
+}
