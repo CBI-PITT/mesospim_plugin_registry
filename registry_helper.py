@@ -4,8 +4,22 @@ from pathlib import Path
 from typing import List, Optional
 from urllib.request import urlopen, Request
 
-REGISTRY_INDEX_URL = "https://raw.githubusercontent.com/CBI-PITT/mesospim_plugin_registry/refs/heads/main/index.json"
+REGISTRY_INDEX_URL = "https://raw.githubusercontent.com/CBI-PITT/mesospim_plugin_registry/index.json"
+REGISTRY_INDEX_URL = "https://github.com/CBI-PITT/mesospim_plugin_registry/blob/main/index.json"
+
 PLUGINS_DIR = Path(os.getenv("MESOSPIM_PLUGINS_DIR", Path.home() / ".mesospim" / "plugins"))
+
+GITHUB_USER_CONTENT_URL = "https://raw.githubusercontent.com"
+GITHUB_URL_TO_FILE_STRING = "refs/heads/main"
+def convert_github_url_to_raw(url: str) -> str:
+    path_parts = Path(url).parts
+    parts = path_parts[2:-3] # Remove "https://", "github.com" ... "blob", branch, filename
+    name = path_parts[-1] # filename
+    parts = "/".join(parts)
+    raw_url = f"{GITHUB_USER_CONTENT_URL}/{parts}/{GITHUB_URL_TO_FILE_STRING}/{name}"
+    print(raw_url)
+    return raw_url
+
 
 @dataclass
 class PluginIndexItem:
@@ -39,6 +53,7 @@ def _sha256(data: bytes) -> str:
     return h.hexdigest()
 
 def load_index(url: str = REGISTRY_INDEX_URL) -> List[PluginIndexItem]:
+    url = convert_github_url_to_raw(url)
     data = json.loads(_http_get(url).decode("utf-8"))
     out = []
     for p in data["plugins"]:
@@ -181,5 +196,6 @@ def load_plugin(slug: str):
 
 if __name__ == "__main__":
     index = load_index()
-    index = list_available_plugins()
-    print(index)
+    plugin_list = list_available_plugins(index)
+    manifest = get_manifest_from_plugin_name(index,plugin_list[0])
+    print(manifest)
