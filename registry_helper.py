@@ -1,23 +1,45 @@
-import hashlib, io, json, os, shutil, sys, tempfile, zipfile, subprocess, importlib
+import hashlib, io, json, os, shutil, sys, tempfile, zipfile, subprocess, importlib, re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 from urllib.request import urlopen, Request
 
-REGISTRY_INDEX_URL = "https://raw.githubusercontent.com/CBI-PITT/mesospim_plugin_registry/index.json"
 REGISTRY_INDEX_URL = "https://github.com/CBI-PITT/mesospim_plugin_registry/blob/main/index.json"
+GITHUB_USER_CONTENT_URL = "https://raw.githubusercontent.com"
+GITHUB_URL_TO_FILE_STRING = "refs/heads/main"
 
 PLUGINS_DIR = Path(os.getenv("MESOSPIM_PLUGINS_DIR", Path.home() / ".mesospim" / "plugins"))
 
-GITHUB_USER_CONTENT_URL = "https://raw.githubusercontent.com"
-GITHUB_URL_TO_FILE_STRING = "refs/heads/main"
+def github_to_raw(url: str) -> str:
+    """
+    Convert a standard GitHub file URL to a raw.githubusercontent.com URL.
+
+    Example:
+        https://github.com/user/repo/blob/main/path/to/file.txt
+        -> https://raw.githubusercontent.com/user/repo/main/path/to/file.txt
+    """
+
+    # If it's already a raw.githubusercontent.com URL, do nothing
+    if "raw.githubusercontent.com" in url:
+        return url
+
+    pattern = r"https://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.*)"
+    match = re.match(pattern, url)
+    if not match:
+        raise ValueError("URL is not a valid GitHub file URL: " + url)
+
+    user, repo, branch, path = match.groups()
+    return f"https://raw.githubusercontent.com/{user}/{repo}/{branch}/{path}"
+
+
 def convert_github_url_to_raw(url: str) -> str:
     path_parts = Path(url).parts
+    if 'raw.' in path_parts[1]:
+        return url
     parts = path_parts[2:-3] # Remove "https://", "github.com" ... "blob", branch, filename
     name = path_parts[-1] # filename
     parts = "/".join(parts)
     raw_url = f"{GITHUB_USER_CONTENT_URL}/{parts}/{GITHUB_URL_TO_FILE_STRING}/{name}"
-    print(raw_url)
     return raw_url
 
 
@@ -53,7 +75,8 @@ def _sha256(data: bytes) -> str:
     return h.hexdigest()
 
 def load_index(url: str = REGISTRY_INDEX_URL) -> List[PluginIndexItem]:
-    url = convert_github_url_to_raw(url)
+    # url = convert_github_url_to_raw(url)
+    url = github_to_raw(url)
     data = json.loads(_http_get(url).decode("utf-8"))
     out = []
     for p in data["plugins"]:
